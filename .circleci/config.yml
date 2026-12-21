@@ -4,6 +4,8 @@ jobs:
   build:
     docker:
       - image: cimg/openjdk:21.0
+        environment:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx3072m -XX:+HeapDumpOnOutOfMemoryError"
     resource_class: medium
     working_directory: ~/project
     steps:
@@ -23,6 +25,12 @@ jobs:
           command: ./gradlew build --no-daemon --stacktrace --console=plain
           no_output_timeout: 30m
 
+      - run:
+          name: Clean Gradle cache locks
+          command: |
+            rm -f ~/.gradle/caches/modules-2/modules-2.lock
+            rm -fr ~/.gradle/caches/*/plugin-resolution/
+
       - save_cache:
           paths:
             - ~/.gradle/caches
@@ -34,7 +42,6 @@ jobs:
           destination: artifacts
 
 workflows:
-  version: 2
-  build:
+  build-mod:
     jobs:
       - build
